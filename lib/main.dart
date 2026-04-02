@@ -7,7 +7,7 @@ void main() {
   runApp(const MyApp());
 }
 
-const _baseUrl = 'https://69bc4f580915748735bbd1ca.mockapi.io/myagenda';
+const _baseUrl = 'https://69ceaede33a09f831b7ddbe7.mockapi.io/agenda';
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
@@ -15,7 +15,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Minha Agenda',
+      title: 'Cadastro',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,
@@ -26,21 +26,21 @@ class MyApp extends StatelessWidget {
 }
 
 class Contact {
-  Contact({required this.id, required this.nome, required this.telefone});
+  Contact({required this.id, required this.nome, required this.categoria});
 
   final String id;
   final String nome;
-  final String telefone;
+  final String categoria;
 
   factory Contact.fromJson(Map<String, dynamic> json) => Contact(
         id: json['id']?.toString() ?? '',
         nome: json['nome']?.toString() ?? '',
-        telefone: json['telefone']?.toString() ?? '',
+        categoria: json['categoria']?.toString() ?? '',
       );
 
   Map<String, dynamic> toJson() => {
         'nome': nome,
-        'telefone': telefone,
+        'categoria': categoria,
       };
 }
 
@@ -73,7 +73,7 @@ class _ContactListPageState extends State<ContactListPage> {
       final response = await http.get(Uri.parse(_baseUrl));
 
       if (response.statusCode != 200) {
-        throw Exception('Erro ao carregar contatos (status: ${response.statusCode})');
+        throw Exception('Erro ao carregar os produtos (status: ${response.statusCode})');
       }
 
       final data = jsonDecode(response.body);
@@ -97,7 +97,7 @@ class _ContactListPageState extends State<ContactListPage> {
     }
   }
 
-  Future<void> _addContact({required String nome, required String telefone}) async {
+  Future<void> _addContact({required String nome, required String categoria}) async {
     final scaffoldMessenger = _scaffoldMessengerKey.currentState;
     try {
       final response = await http.post(
@@ -105,12 +105,12 @@ class _ContactListPageState extends State<ContactListPage> {
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({
           'nome': nome,
-          'telefone': telefone,
+          'categoria': categoria,
         }),
       );
 
       if (response.statusCode != 201 && response.statusCode != 200) {
-        throw Exception('Erro ao cadastrar contato (status: ${response.statusCode})');
+        throw Exception('Erro ao cadastrar produto (status: ${response.statusCode})');
       }
 
       final data = jsonDecode(response.body) as Map<String, dynamic>;
@@ -121,7 +121,7 @@ class _ContactListPageState extends State<ContactListPage> {
       });
 
       scaffoldMessenger?.showSnackBar(
-        const SnackBar(content: Text('Contato salvo com sucesso!')),
+        const SnackBar(content: Text('Produto salvo com sucesso!')),
       );
     } catch (e) {
       scaffoldMessenger?.showSnackBar(
@@ -136,7 +136,7 @@ class _ContactListPageState extends State<ContactListPage> {
       final response = await http.delete(Uri.parse('$_baseUrl/${contact.id}'));
 
       if (response.statusCode != 200 && response.statusCode != 204) {
-        throw Exception('Erro ao excluir contato (status: ${response.statusCode})');
+        throw Exception('Erro ao excluir o produto (status: ${response.statusCode})');
       }
 
       setState(() {
@@ -144,7 +144,7 @@ class _ContactListPageState extends State<ContactListPage> {
       });
 
       scaffoldMessenger?.showSnackBar(
-        const SnackBar(content: Text('Contato excluído com sucesso!')),
+        const SnackBar(content: Text('Produto excluído com sucesso!')),
       );
     } catch (e) {
       scaffoldMessenger?.showSnackBar(
@@ -157,7 +157,7 @@ class _ContactListPageState extends State<ContactListPage> {
     final shouldDelete = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Excluir contato'),
+        title: const Text('Excluir Produto'),
         content: Text('Deseja excluir "${contact.nome}"?'),
         actions: [
           TextButton(
@@ -200,7 +200,7 @@ class _ContactListPageState extends State<ContactListPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const Text(
-                  'Novo contato',
+                  'Novo Produto',
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 12),
@@ -208,16 +208,16 @@ class _ContactListPageState extends State<ContactListPage> {
                   controller: nameController,
                   decoration: const InputDecoration(labelText: 'Nome'),
                   validator: (value) => (value == null || value.trim().isEmpty)
-                      ? 'Informe o nome'
+                      ? 'Informe o nome do produto'
                       : null,
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: phoneController,
-                  decoration: const InputDecoration(labelText: 'Telefone'),
+                  decoration: const InputDecoration(labelText: 'Categoria'),
                   keyboardType: TextInputType.phone,
                   validator: (value) => (value == null || value.trim().isEmpty)
-                      ? 'Informe o telefone'
+                      ? 'Informe a categoria'
                       : null,
                 ),
                 const SizedBox(height: 20),
@@ -228,7 +228,7 @@ class _ContactListPageState extends State<ContactListPage> {
                     Navigator.of(context).pop();
                     await _addContact(
                       nome: nameController.text.trim(),
-                      telefone: phoneController.text.trim(),
+                      categoria: phoneController.text.trim(),
                     );
                   },
                   child: const Text('Salvar'),
@@ -275,7 +275,7 @@ class _ContactListPageState extends State<ContactListPage> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('Nenhum contato cadastrado.'),
+            const Text('Nenhum produto cadastrado.'),
             const SizedBox(height: 16),
             ElevatedButton(
               onPressed: _fetchContacts,
@@ -300,7 +300,7 @@ class _ContactListPageState extends State<ContactListPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(item.telefone),
+                Text(item.categoria),
                 const SizedBox(height: 4),
                 Text('ID: ${item.id}', style: const TextStyle(fontSize: 12)),
               ],
@@ -308,7 +308,7 @@ class _ContactListPageState extends State<ContactListPage> {
             trailing: IconButton(
               icon: const Icon(Icons.delete_outline),
               onPressed: () => _confirmDelete(item),
-              tooltip: 'Excluir contato',
+              tooltip: 'Excluir Produto',
             ),
           );
         },
@@ -322,13 +322,13 @@ class _ContactListPageState extends State<ContactListPage> {
       key: _scaffoldMessengerKey,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Minha Agenda'),
+          title: const Text('Lista de Produtos'),
           centerTitle: true,
         ),
         body: _buildBody(),
         floatingActionButton: FloatingActionButton(
           onPressed: _showAddContactSheet,
-          tooltip: 'Adicionar contato',
+          tooltip: 'Adicionar Produto',
           child: const Icon(Icons.add),
         ),
       ),
